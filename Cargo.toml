@@ -1,0 +1,61 @@
+[package]
+name = "rust-ussd"
+description = "Build USSD apps in Rust, on their own, with axum or with the Laravel Rust Web Framework. Each screen is a small struct."
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.88"
+license = "MIT"
+repository = "https://github.com/spesohq/rust-ussd"
+readme = "README.md"
+keywords = ["ussd", "telecom", "africa", "laravel", "speso"]
+categories = ["web-programming"]
+
+[features]
+default = []
+## Serve an app with axum: `rust_ussd::axum::route`.
+axum = ["dep:axum"]
+## Encrypt saved answers with AES-256-GCM: `rust_ussd::AesCipher`.
+encryption = ["dep:aes-gcm", "dep:base64", "dep:getrandom"]
+## Add an app to the Laravel Rust Web Framework: `rust_ussd::laravel::UssdServiceProvider`. Needs Rust 1.99.
+laravel = ["dep:laravel-rust"]
+
+[dependencies]
+aes-gcm = { version = "0.10", optional = true }
+axum = { version = "0.8", default-features = false, optional = true }
+base64 = { version = "0.22", optional = true }
+form_urlencoded = "1"
+getrandom = { version = "0.3", optional = true }
+hex = "0.4"
+hmac = "0.12"
+laravel-rust = { version = "0.7", default-features = false, optional = true }
+regex = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+tracing = "0.1"
+
+[dev-dependencies]
+axum = { version = "0.8", default-features = false, features = ["http1", "tokio"] }
+tempfile = "3"
+tokio = { version = "1", features = ["macros", "net", "rt-multi-thread", "time"] }
+tower = { version = "0.5", features = ["util"] }
+
+[[example]]
+name = "airtime"
+required-features = ["axum"]
+
+[[test]]
+name = "laravel"
+required-features = ["laravel"]
+
+[package.metadata.docs.rs]
+all-features = true
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
+
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+debug = false
