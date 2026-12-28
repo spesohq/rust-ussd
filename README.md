@@ -1,5 +1,10 @@
 # Rust USSD Toolkit
 
+[![crates.io version](https://img.shields.io/crates/v/rust-ussd)](https://crates.io/crates/rust-ussd)
+[![crates.io downloads](https://img.shields.io/crates/d/rust-ussd)](https://crates.io/crates/rust-ussd)
+[![Documentation](https://img.shields.io/docsrs/rust-ussd)](https://docs.rs/rust-ussd)
+[![Tests](https://github.com/spesohq/rust-ussd/actions/workflows/tests.yml/badge.svg)](https://github.com/spesohq/rust-ussd/actions/workflows/tests.yml)
+
 Build USSD apps in Rust. Each screen is a small struct, and the toolkit remembers where every
 customer is.
 
