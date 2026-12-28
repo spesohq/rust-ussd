@@ -1,0 +1,68 @@
+name: Tests
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Rust ${{ matrix.rust }}, ${{ matrix.features || 'no features' }}
+
+    runs-on: ubuntu-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # The oldest supported version. The Laravel Rust Web Framework needs a newer one.
+          - { rust: "1.88", features: "axum,encryption" }
+          - { rust: "stable", features: "" }
+          - { rust: "stable", features: "axum,encryption" }
+          - { rust: "stable", features: "laravel" }
+          - { rust: "stable", features: "axum,encryption,laravel" }
+
+    env:
+      RUSTUP_TOOLCHAIN: ${{ matrix.rust }}
+
+    steps:
+    - uses: actions/checkout@v7
+
+    - name: Install Rust
+      run: rustup toolchain install ${{ matrix.rust }} --profile minimal
+
+    - uses: Swatinem/rust-cache@v2
+
+    - name: Run test suite
+      run: cargo test --locked --features "${{ matrix.features }}"
+
+  lint:
+    name: Format, lints and docs
+
+    runs-on: ubuntu-latest
+
+    env:
+      RUSTUP_TOOLCHAIN: stable
+
+    steps:
+    - uses: actions/checkout@v7
+
+    - name: Install Rust
+      run: rustup toolchain install stable --profile minimal --component rustfmt,clippy
+
+    - uses: Swatinem/rust-cache@v2
+
+    - name: Check formatting
+      run: cargo fmt --check
+
+    - name: Run Clippy
+      run: cargo clippy --locked --all-targets --all-features -- -D warnings
+
+    - name: Build docs
+      run: cargo doc --locked --no-deps --all-features
+      env:
+        RUSTDOCFLAGS: -D warnings
